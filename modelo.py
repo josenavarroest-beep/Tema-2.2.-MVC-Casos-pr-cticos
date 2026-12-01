@@ -136,4 +136,49 @@ class Gimnasio:
         numero = mayor + 1
 
         total = clase.precio * cantidad
-        fecha = 
+        fecha = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+        nueva_inscripcion = Inscripcion(numero, codigo_clase, cantidad, total, fecha, "Activa")
+        self.inscripciones.append(nueva_inscripcion)
+        return nueva_inscripcion, clase
+
+    def anular(self, numero):
+        inscripcion_encontrada = None
+        for ins in self.inscripciones:
+            if ins.numero == numero:
+                inscripcion_encontrada = ins
+
+        if inscripcion_encontrada is None:
+            raise ValueError("no existe ese número de inscripción.")
+        if inscripcion_encontrada.estado == "Anulada":
+            raise ValueError("ya está anulada.")
+
+        inscripcion_encontrada.estado = "Anulada"
+        clase = self.buscar_por_codigo(inscripcion_encontrada.codigo_clase)
+        if clase is not None:
+            clase.cupos = clase.cupos + inscripcion_encontrada.cantidad
+
+        return inscripcion_encontrada, clase
+
+    def reporte(self):
+        total_clases = len(self.clases)
+        cupos_libres = 0
+        clases_llenas = []
+
+        for c in self.clases:
+            cupos_libres = cupos_libres + c.cupos
+            if c.cupos == 0:
+                clases_llenas.append(c.nombre)
+
+        activas = 0
+        anuladas = 0
+        total_recaudado = 0.0
+
+        for i in self.inscripciones:
+            if i.estado == "Activa":
+                activas = activas + 1
+                total_recaudado = total_recaudado + i.total
+            else:
+                anuladas = anuladas + 1
+
+        return total_clases, cupos_libres, activas, anuladas, total_recaudado, clases_llenas
